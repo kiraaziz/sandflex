@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useState, useEffect } from "react"
 import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { useTransactionFetch } from "@/hooks/useTransactionFetch"
 import { Button } from "@/components/ui/button"
@@ -24,7 +23,8 @@ import {
   CheckmarkCircle01Icon,
   Cancel01Icon,
   Clock01Icon,
-  LoaderIcon
+  LoaderIcon,
+  RefreshIcon
 } from "@hugeicons/core-free-icons"
 
 export const Route = createFileRoute("/w/withdrawals/")({
@@ -39,17 +39,58 @@ const schema = z.object({
 type WithdrawalValues = z.infer<typeof schema>
 
 interface Withdrawal {
-  id: string
+  id: number
   amount: number
-  destinationAccount: string
+  destinationAccount: string | null
   status: "PENDING" | "COMPLETED" | "CANCELLED" | "REJECTED"
-  createdAt: string
+  createdAt: string | null
+}
+
+const formatDate = (value: string | null) =>
+  value
+    ? new Date(value).toLocaleString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "-"
+
+// newest first; rows without a date fall back to id order
+const sortNewestFirst = (list: Withdrawal[]) =>
+  [...list].sort((a, b) => {
+    const diff =
+      (b.createdAt ? new Date(b.createdAt).getTime() : 0) -
+      (a.createdAt ? new Date(a.createdAt).getTime() : 0)
+    return diff !== 0 ? diff : b.id - a.id
+  })
+
+function CancelAction({ id, onDone }: { id: number; onDone: () => void }) {
+  const [isCancelling, cancelWithdrawal] = useTransactionFetch<void>(
+    `/withdrawal/${id}/cancel`,
+    "POST",
+    onDone,
+    { showSonner: true, refresh: true }
+  )
+
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="text-destructive hover:text-destructive h-8 px-2"
+      disabled={isCancelling}
+      onClick={() => cancelWithdrawal()}
+    >
+      Cancel
+    </Button>
+  )
 }
 
 function WithdrawalsPage() {
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [cancelId, setCancelId] = useState<string | null>(null)
 
   const {
     register,
@@ -60,16 +101,19 @@ function WithdrawalsPage() {
     defaultValues: { amount: 0, destinationAccount: "" }
   })
 
-  // Using explicit path prefix to match Spring Boot /api mapping
   const [isFetching, fetchWithdrawals] = useTransactionFetch<void>(
     "/withdrawal",
     "GET",
-    (data) => setWithdrawals(Array.isArray(data) ? data : data.content || []),
+    (data) => {
+      const list: Withdrawal[] = Array.isArray(data) ? data : data.content || []
+      setWithdrawals(sortNewestFirst(list))
+      setLoaded(true)
+    },
     { showSonner: false, refresh: false }
   )
 
   const [isCreating, createWithdrawal] = useTransactionFetch<WithdrawalValues>(
-    "/withdrawal",
+    "/withdrawal/request",
     "POST",
     () => {
       setDialogOpen(false)
@@ -79,29 +123,14 @@ function WithdrawalsPage() {
     { showSonner: true, refresh: true }
   )
 
-  const [isCancelling, cancelWithdrawal] = useTransactionFetch<void>(
-    cancelId ? `/withdrawal/${cancelId}/cancel` : "/withdrawal",
-    "POST",
-    () => {
-      setCancelId(null)
-      fetchWithdrawals()
-    },
-    { showSonner: true, refresh: true }
-  )
-
   useEffect(() => {
     fetchWithdrawals()
+    const interval = setInterval(fetchWithdrawals, 10000)
+    return () => clearInterval(interval)
   }, [])
 
   const onSubmit = (data: WithdrawalValues) => {
     createWithdrawal(data)
-  }
-
-  const handleCancel = (id: string) => {
-    setCancelId(id)
-    setTimeout(() => {
-      cancelWithdrawal()
-    }, 10)
   }
 
   return (
@@ -168,8 +197,11 @@ function WithdrawalsPage() {
           <CardDescription>All submitted payout requests and current statuses</CardDescription>
         </CardHeader>
         <CardContent>
-          {isFetching && withdrawals.length === 0 ? (
-            <div className="flex h-32 items-center justify-center text-muted-foreground">Loading withdrawals...</div>
+          {!loaded ? (
+            <div className="flex h-32 flex-col items-center justify-center gap-3 text-muted-foreground">
+              <HugeiconsIcon icon={RefreshIcon} className="h-6 w-6 animate-spin" />
+              <span className="text-sm">Loading withdrawals...</span>
+            </div>
           ) : withdrawals.length === 0 ? (
             <div className="flex h-32 items-center justify-center text-muted-foreground">
               <img src="/images/construction.png" className="h-15 px-5" />
@@ -180,6 +212,7 @@ function WithdrawalsPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>ID</TableHead>
+                  <TableHead>Date</TableHead>
                   <TableHead>Destination</TableHead>
                   <TableHead>Amount</TableHead>
                   <TableHead>Status</TableHead>
@@ -189,8 +222,9 @@ function WithdrawalsPage() {
               <TableBody>
                 {withdrawals.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="font-mono text-xs">{String(item.id).substring(0, 8)}...</TableCell>
-                    <TableCell className="font-mono text-xs truncate max-w-[150px]">{item.destinationAccount}</TableCell>
+                    <TableCell className="font-mono text-xs">#{item.id}</TableCell>
+                    <TableCell className="text-xs whitespace-nowrap">{formatDate(item.createdAt)}</TableCell>
+                    <TableCell className="font-mono text-xs truncate max-w-[150px]">{item.destinationAccount ?? "-"}</TableCell>
                     <TableCell className="font-semibold">{item.amount}</TableCell>
                     <TableCell>
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${item.status === "COMPLETED" ? "bg-emerald-500/10 text-emerald-500" :
@@ -205,15 +239,7 @@ function WithdrawalsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       {item.status === "PENDING" && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive h-8 px-2"
-                          disabled={isCancelling}
-                          onClick={() => handleCancel(item.id)}
-                        >
-                          Cancel
-                        </Button>
+                        <CancelAction id={item.id} onDone={fetchWithdrawals} />
                       )}
                     </TableCell>
                   </TableRow>

@@ -10,6 +10,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuBadge,
   SidebarInset,
   SidebarTrigger,
   SidebarFooter
@@ -21,7 +22,7 @@ import {
   Notification01Icon,
   DashboardSquare01Icon
 } from "@hugeicons/core-free-icons"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useAuthFetch } from "#/hooks/useAuthFetch"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useTransactionFetch } from "#/hooks/useTransactionFetch"
@@ -31,25 +32,75 @@ export const Route = createFileRoute("/w")({
   component: RouteComponent
 })
 
+let audioCtx: AudioContext | null = null
+
+function playNotificationSound() {
+  try {
+    audioCtx ??= new AudioContext()
+    if (audioCtx.state === "suspended") audioCtx.resume()
+
+    const now = audioCtx.currentTime
+    const gain = audioCtx.createGain()
+    gain.connect(audioCtx.destination)
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.exponentialRampToValueAtTime(0.2, now + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5)
+
+    ;[880, 1320].forEach((freq, i) => {
+      const osc = audioCtx!.createOscillator()
+      osc.type = "sine"
+      osc.frequency.value = freq
+      osc.connect(gain)
+      osc.start(now + i * 0.12)
+      osc.stop(now + i * 0.12 + 0.25)
+    })
+  } catch {
+    // Browser blocked audio until the user interacts with the page
+  }
+}
+
 function RouteComponent() {
   const navigate = useNavigate()
   const location = useLocation()
 
   const navItems = [
     { title: "Wallet & Profile", icon: DashboardSquare01Icon, path: "/w/wallet" },
-    { title: "Transactions", icon: ArrowLeftRightIcon, path: "/W/transactions" },
-    { title: "Withdrawals", icon: CreditCardIcon, path: "/W/withdrawals" },
-    { title: "Notifications", icon: Notification01Icon, path: "/W/notifications" },
+    { title: "Transactions", icon: ArrowLeftRightIcon, path: "/w/transactions" },
+    { title: "Withdrawals", icon: CreditCardIcon, path: "/w/withdrawals" },
+    { title: "Notifications", icon: Notification01Icon, path: "/w/notifications" },
   ]
 
   const [currentUser, setCurrentUser] = useState<any>(null)
 
   const [wallet, setWallet] = useState<any | null>(null)
+  const [unreadCount, setUnreadCount] = useState(0)
+  const seenIds = useRef<Set<string> | null>(null)
 
   const [isFetching, fetchProfile] = useTransactionFetch<void>(
     "/wallet/profile",
     "GET",
     (data) => setWallet(data),
+    { showSonner: false, refresh: false }
+  )
+
+  const [, fetchNotifications] = useTransactionFetch<void>(
+    "/notifications",
+    "GET",
+    (data) => {
+      const list: any[] = Array.isArray(data) ? data : data?.content || []
+      const unread = list.filter((n) => !n.viewed)
+      setUnreadCount(unread.length)
+
+      // First load only records what exists, so no sound on page open
+      if (seenIds.current === null) {
+        seenIds.current = new Set(list.map((n) => n.id))
+        return
+      }
+
+      const hasNew = unread.some((n) => !seenIds.current!.has(n.id))
+      list.forEach((n) => seenIds.current!.add(n.id))
+      if (hasNew) playNotificationSound()
+    },
     { showSonner: false, refresh: false }
   )
 
@@ -70,12 +121,15 @@ function RouteComponent() {
   }, [])
 
   useEffect(() => {
+    fetchProfile()
+    fetchNotifications()
     const interval = setInterval(() => {
-      fetchProfile();
-    }, 2000);
+      fetchProfile()
+      fetchNotifications()
+    }, 2000)
 
-    return () => clearInterval(interval);
-  }, [loadUser]);
+    return () => clearInterval(interval)
+  }, [])
 
   if (loadUser) return <div>Loading(dumy for now)....</div>
 
@@ -94,6 +148,7 @@ function RouteComponent() {
                 <SidebarMenu>
                   {navItems.map((item) => {
                     const isActive = location.pathname === item.path
+                    const isNotifications = item.path === "/w/notifications"
                     return (
                       <SidebarMenuItem key={item.path}>
                         <SidebarMenuButton
@@ -104,6 +159,11 @@ function RouteComponent() {
                           <HugeiconsIcon icon={item.icon} className="scale-115" />
                           <span>{item.title}</span>
                         </SidebarMenuButton>
+                        {isNotifications && unreadCount > 0 && (
+                          <SidebarMenuBadge className="top-3.5 right-3 bg-destructive text-white rounded-full">
+                            <NumberFlow value={unreadCount} />
+                          </SidebarMenuBadge>
+                        )}
                       </SidebarMenuItem>
                     )
                   })}

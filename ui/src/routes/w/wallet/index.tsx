@@ -31,12 +31,16 @@ interface WalletProfile {
 
 function WalletProfilePage() {
   const [wallet, setWallet] = useState<WalletProfile | null>(null)
+  const [loaded, setLoaded] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const [isFetching, fetchProfile] = useTransactionFetch<void>(
     "/wallet/profile",
     "GET",
-    (data) => setWallet(data),
+    (data) => {
+      setWallet(data)
+      setLoaded(true)
+    },
     { showSonner: false, refresh: false }
   )
 
@@ -55,12 +59,10 @@ function WalletProfilePage() {
   )
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      fetchProfile();
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, []);
+    fetchProfile()
+    const interval = setInterval(fetchProfile, 2000)
+    return () => clearInterval(interval)
+  }, [])
 
   const copyReceiveToken = () => {
     if (wallet?.receiveToken) {
@@ -79,8 +81,22 @@ function WalletProfilePage() {
   } catch (e) {
   }
 
-  if (isFetching && !wallet) {
-    return <div className="flex h-48 items-center justify-center text-muted-foreground">Loading wallet...</div>
+  if (!loaded) {
+    return (
+      <div className="flex h-48 flex-col items-center justify-center gap-3 text-muted-foreground">
+        <HugeiconsIcon icon={RefreshIcon} className="h-6 w-6 animate-spin" />
+        <span className="text-sm">Loading wallet...</span>
+      </div>
+    )
+  }
+
+  if (!wallet) {
+    return (
+      <div className="flex h-48 flex-col items-center justify-center gap-3 text-muted-foreground">
+        <HugeiconsIcon icon={Wallet01Icon} className="h-6 w-6" />
+        <span className="text-sm">No wallet data found</span>
+      </div>
+    )
   }
 
   return (

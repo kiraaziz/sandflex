@@ -6,6 +6,7 @@ import com.example.transaction.model.Withdrawal;
 import com.example.transaction.repository.WalletRepository;
 import com.example.transaction.repository.WithdrawalRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -24,19 +25,29 @@ public class WithdrawalController {
         this.walletRepository = walletRepository;
     }
 
-    // 1. Request withdrawal: Move from available tokens to frozenTokens, set status PENDING
+    // 1. Request withdrawal: move tokens to frozenTokens, status PENDING
     @PostMapping("/request")
+    @Transactional
     public ResponseEntity<?> requestWithdrawal(@RequestBody Map<String, Object> requestBody) {
         String userId = UserContext.getUserId();
 
         Object amountObj = requestBody.get("amount");
         String note = (String) requestBody.get("note");
+        String destinationAccount = (String) requestBody.get("destinationAccount");
 
         if (amountObj == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "amount is required"));
         }
+        if (destinationAccount == null || destinationAccount.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "destinationAccount is required"));
+        }
 
-        BigDecimal amount = new BigDecimal(amountObj.toString());
+        BigDecimal amount;
+        try {
+            amount = new BigDecimal(amountObj.toString());
+        } catch (NumberFormatException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", "amount is not a valid number"));
+        }
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             return ResponseEntity.badRequest().body(Map.of("error", "Amount must be greater than zero"));
         }
@@ -57,7 +68,7 @@ public class WithdrawalController {
         wallet.setFrozenTokens(wallet.getFrozenTokens().add(amount));
         walletRepository.save(wallet);
 
-        Withdrawal withdrawal = new Withdrawal(userId, amount, note);
+        Withdrawal withdrawal = new Withdrawal(userId, amount, destinationAccount.trim(), note);
         withdrawalRepository.save(withdrawal);
 
         return ResponseEntity.ok(Map.of(
@@ -69,16 +80,16 @@ public class WithdrawalController {
         ));
     }
 
-    // 2. Show list of withdrawals for current user
+    // 2. List withdrawals of current user
     @GetMapping
     public ResponseEntity<List<Withdrawal>> getMyWithdrawals() {
         String userId = UserContext.getUserId();
-        List<Withdrawal> withdrawals = withdrawalRepository.findByUserId(userId);
-        return ResponseEntity.ok(withdrawals);
+        return ResponseEntity.ok(withdrawalRepository.findByUserId(userId));
     }
 
-    // 3. Cancel withdrawal request: Refund frozenTokens back to availableTokens, mark REJECTED/CANCELLED
+    // 3. Cancel: refund frozenTokens back to tokens, mark CANCELLED
     @PostMapping("/{id}/cancel")
+    @Transactional
     public ResponseEntity<?> cancelWithdrawal(@PathVariable Long id) {
         String userId = UserContext.getUserId();
 
@@ -92,19 +103,18 @@ public class WithdrawalController {
         }
 
         if (!"PENDING".equals(withdrawal.getStatus())) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Can only cancel PENDING requests. Current status: " + withdrawal.getStatus()));
+            return ResponseEntity.badRequest().body(Map.of("error",
+                    "Can only cancel PENDING requests. Current status: " + withdrawal.getStatus()));
         }
 
         Wallet wallet = walletRepository.findById(userId).orElse(null);
-        if (wallet != null) {
-            if (wallet.getFrozenTokens().compareTo(withdrawal.getAmount()) >= 0) {
-                wallet.setFrozenTokens(wallet.getFrozenTokens().subtract(withdrawal.getAmount()));
-                wallet.setTokens(wallet.getTokens().add(withdrawal.getAmount()));
-                walletRepository.save(wallet);
-            }
+        if (wallet != null && wallet.getFrozenTokens().compareTo(withdrawal.getAmount()) >= 0) {
+            wallet.setFrozenTokens(wallet.getFrozenTokens().subtract(withdrawal.getAmount()));
+            wallet.setTokens(wallet.getTokens().add(withdrawal.getAmount()));
+            walletRepository.save(wallet);
         }
 
-        withdrawal.setStatus("REJECTED");
+        withdrawal.setStatus("CANCELLED");
         withdrawalRepository.save(withdrawal);
 
         return ResponseEntity.ok(Map.of(

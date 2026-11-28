@@ -14,27 +14,31 @@ public class Withdrawal {
 
     private String userId;
     private BigDecimal amount;
-    
-    private String status = "PENDING"; // PENDING, ACCEPTED, REJECTED
-    
+
+    private String destinationAccount;
+
+    private String status = "PENDING"; // PENDING, COMPLETED, CANCELLED, REJECTED
+
     @Column(columnDefinition = "TEXT")
     private String note;
 
-    private LocalDateTime timestamp = LocalDateTime.now();
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public Withdrawal() {}
 
-    public Withdrawal(String userId, BigDecimal amount, String note) {
+    public Withdrawal(String userId, BigDecimal amount, String destinationAccount, String note) {
         this.userId = userId;
         this.amount = amount;
+        this.destinationAccount = destinationAccount;
         this.note = note;
     }
 
     public Long getId() { return id; }
     public String getUserId() { return userId; }
     public BigDecimal getAmount() { return amount; }
+    public String getDestinationAccount() { return destinationAccount; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public String getNote() { return note; }
-    public LocalDateTime getTimestamp() { return timestamp; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 }
