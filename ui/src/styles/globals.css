@@ -90,12 +90,12 @@ body {
   --chart-3: oklch(0.627 0.265 303.9);
   --chart-4: oklch(0.852 0.199 91.936);
   --chart-5: oklch(0.685 0.169 237.323);
-  --sidebar: oklch(0.21 0.06 133);
-  --sidebar-foreground: oklch(1 0 0);
+  --sidebar: oklab(96.92% -0.03623 0.05529);
+  --sidebar-foreground: oklch(0.21 0.06 133);
   --sidebar-primary: oklch(1 0 0 / 0.85);
   --sidebar-primary-foreground: oklch(0 0 0 / 0.85);
-  --sidebar-accent: oklch(1 0 0 / 0.1);
-  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(89.805% 0.19646 126.734 / 0.785);
+  --sidebar-accent-foreground: oklch(0.21 0.06 133);
   --sidebar-border: oklch(1 0 0 / 0.125);
   --sidebar-ring: oklch(0.648 0.2 131.684);
   --radius: 1rem;

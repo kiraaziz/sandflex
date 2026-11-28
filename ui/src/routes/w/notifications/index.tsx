@@ -4,7 +4,7 @@ import { useTransactionFetch } from "@/hooks/useTransactionFetch"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Notification01Icon, CheckmarkCircle01Icon, CheckAllBigIcon } from "@hugeicons/core-free-icons"
+import { Notification01Icon, CheckmarkCircle01Icon, Check } from "@hugeicons/core-free-icons"
 
 export const Route = createFileRoute("/w/notifications/")({
   component: NotificationsPage,
@@ -65,6 +65,7 @@ function NotificationsPage() {
         ) : notifications.length === 0 ? (
           <Card>
             <CardContent className="flex h-32 items-center justify-center text-muted-foreground">
+              <img src="/images/construction.png" className="h-15 px-5" />
               No notifications found
             </CardContent>
           </Card>
@@ -84,13 +85,13 @@ function NotificationsPage() {
                 <p className="text-sm text-muted-foreground">{item.message}</p>
                 {item.read ? (
                   <span className="flex items-center gap-1 text-xs text-muted-foreground shrink-0 ml-4">
-                    <HugeiconsIcon icon={CheckAllBigIcon} className="h-3.5 w-3.5 text-emerald-500" />
+                    <HugeiconsIcon icon={Check} className="h-3.5 w-3.5 text-emerald-500" />
                     Read
                   </span>
                 ) : (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => handleMarkRead(item.id)}
                     className="flex items-center gap-1 shrink-0 ml-4"
                   >

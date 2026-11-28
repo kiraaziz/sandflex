@@ -31,7 +31,7 @@ export function useAuthFetch<DataType = unknown>(
             try {
                 const req = await fetch(`http://localhost:3000/api/auth${path}`, {
                     method,
-                    body: JSON.stringify(data),
+                    body: method === "GET" ? null : JSON.stringify(data),
                     headers: {
                         "Content-Type": "application/json",
                         Authorization: `Bearer ${localStorage.getItem("AUTH_TOKEN")}`

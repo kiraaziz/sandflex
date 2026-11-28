@@ -3,20 +3,20 @@ import { useState, useEffect } from "react"
 import { useTransactionFetch } from "@/hooks/useTransactionFetch"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
 } from "@/components/ui/table"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { 
-  PlusSignIcon, 
-  CheckmarkCircle01Icon, 
-  Cancel01Icon, 
-  Clock01Icon 
+import {
+  PlusSignIcon,
+  CheckmarkCircle01Icon,
+  Cancel01Icon,
+  Clock01Icon
 } from "@hugeicons/core-free-icons"
 
 export const Route = createFileRoute("/w/transactions/")({
@@ -89,7 +89,7 @@ function TransactionsPage() {
         </Button>
       </div>
 
-      <Card>
+      <Card className="shadow-none! border-transparent!">
         <CardHeader>
           <CardTitle>Transfer History</CardTitle>
           <CardDescription>All sent and received token transactions</CardDescription>
@@ -98,7 +98,10 @@ function TransactionsPage() {
           {isFetching && transactions.length === 0 ? (
             <div className="flex h-32 items-center justify-center text-muted-foreground">Loading transactions...</div>
           ) : transactions.length === 0 ? (
-            <div className="flex h-32 items-center justify-center text-muted-foreground">No transactions found</div>
+            <div className="flex h-32 items-center justify-center text-muted-foreground">
+              <img src="/images/construction.png" className="h-15 px-5" />
+              <p>No transactions found</p>
+            </div>
           ) : (
             <Table>
               <TableHeader>
@@ -135,11 +138,10 @@ function TransactionsPage() {
                       </TableCell>
                       <TableCell className="font-semibold">{tx.amount}</TableCell>
                       <TableCell>
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          tx.status === "DONE" ? "bg-emerald-500/10 text-emerald-500" :
-                          tx.status === "PENDING" ? "bg-amber-500/10 text-amber-500" :
-                          "bg-destructive/10 text-destructive"
-                        }`}>
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${tx.status === "DONE" ? "bg-emerald-500/10 text-emerald-500" :
+                            tx.status === "PENDING" ? "bg-amber-500/10 text-amber-500" :
+                              "bg-destructive/10 text-destructive"
+                          }`}>
                           {tx.status === "DONE" && <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-3 w-3" />}
                           {tx.status === "PENDING" && <HugeiconsIcon icon={Clock01Icon} className="h-3 w-3" />}
                           {tx.status === "CANCELLED" && <HugeiconsIcon icon={Cancel01Icon} className="h-3 w-3" />}
@@ -149,17 +151,17 @@ function TransactionsPage() {
                       <TableCell className="text-right space-x-2">
                         {tx.status === "PENDING" && (
                           <>
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
+                            <Button
+                              variant="outline"
+                              size="sm"
                               disabled={isActionPending}
                               onClick={() => handleAction(tx.id, "accept")}
                             >
                               Accept
                             </Button>
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
+                            <Button
+                              variant="ghost"
+                              size="sm"
                               className="text-destructive hover:text-destructive"
                               disabled={isActionPending}
                               onClick={() => handleAction(tx.id, "cancel")}

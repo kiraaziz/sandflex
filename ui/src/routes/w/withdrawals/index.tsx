@@ -7,24 +7,24 @@ import { useTransactionFetch } from "@/hooks/useTransactionFetch"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
 } from "@/components/ui/table"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { 
-  PlusSignIcon, 
-  Coins01Icon, 
-  CheckmarkCircle01Icon, 
-  Cancel01Icon, 
-  Clock01Icon, 
-  LoaderIcon 
+import {
+  PlusSignIcon,
+  Coins01Icon,
+  CheckmarkCircle01Icon,
+  Cancel01Icon,
+  Clock01Icon,
+  LoaderIcon
 } from "@hugeicons/core-free-icons"
 
 export const Route = createFileRoute("/w/withdrawals/")({
@@ -57,7 +57,6 @@ function WithdrawalsPage() {
     reset,
     formState: { errors }
   } = useForm<WithdrawalValues>({
-    resolver: zodResolver(schema),
     defaultValues: { amount: 0, destinationAccount: "" }
   })
 
@@ -114,7 +113,7 @@ function WithdrawalsPage() {
         </div>
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
+          <DialogTrigger >
             <Button>
               <HugeiconsIcon icon={PlusSignIcon} className="mr-2 h-4 w-4" />
               New Withdrawal
@@ -172,7 +171,10 @@ function WithdrawalsPage() {
           {isFetching && withdrawals.length === 0 ? (
             <div className="flex h-32 items-center justify-center text-muted-foreground">Loading withdrawals...</div>
           ) : withdrawals.length === 0 ? (
-            <div className="flex h-32 items-center justify-center text-muted-foreground">No withdrawal requests found</div>
+            <div className="flex h-32 items-center justify-center text-muted-foreground">
+              <img src="/images/construction.png" className="h-15 px-5" />
+              No withdrawal requests found
+            </div>
           ) : (
             <Table>
               <TableHeader>
@@ -191,11 +193,10 @@ function WithdrawalsPage() {
                     <TableCell className="font-mono text-xs truncate max-w-[150px]">{item.destinationAccount}</TableCell>
                     <TableCell className="font-semibold">{item.amount}</TableCell>
                     <TableCell>
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        item.status === "COMPLETED" ? "bg-emerald-500/10 text-emerald-500" :
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${item.status === "COMPLETED" ? "bg-emerald-500/10 text-emerald-500" :
                         item.status === "PENDING" ? "bg-amber-500/10 text-amber-500" :
-                        "bg-destructive/10 text-destructive"
-                      }`}>
+                          "bg-destructive/10 text-destructive"
+                        }`}>
                         {item.status === "COMPLETED" && <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-3 w-3" />}
                         {item.status === "PENDING" && <HugeiconsIcon icon={Clock01Icon} className="h-3 w-3" />}
                         {(item.status === "CANCELLED" || item.status === "REJECTED") && <HugeiconsIcon icon={Cancel01Icon} className="h-3 w-3" />}
@@ -204,9 +205,9 @@ function WithdrawalsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       {item.status === "PENDING" && (
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           className="text-destructive hover:text-destructive h-8 px-2"
                           disabled={isCancelling}
                           onClick={() => handleCancel(item.id)}

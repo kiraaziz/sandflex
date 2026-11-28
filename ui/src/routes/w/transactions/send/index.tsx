@@ -32,10 +32,8 @@ function SendTransactionPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors }
   } = useForm<SendValues>({
-    resolver: zodResolver(schema),
     defaultValues: { receiveToken: "", amount: 0 }
   })
 
@@ -48,16 +46,13 @@ function SendTransactionPage() {
     { showSonner: true }
   )
 
-  const onSubmit = (data: SendValues) => {
+  const onSubmit = (data: SendValues):any => {
     sendTransaction(data)
   }
 
   return (
-    <div className="max-w-xl mx-auto space-y-6">
+    <div className="max-w-xl mx-auto space-y-6 mt-20">
       <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" onClick={() => navigate({ to: "/w/transactions" })}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} className="h-4 w-4" />
-        </Button>
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Send Tokens</h1>
           <p className="text-sm text-muted-foreground">Transfer tokens securely using a receiver code or camera scan</p>
@@ -76,7 +71,7 @@ function SendTransactionPage() {
                 <div className="flex items-center justify-between">
                   <FieldLabel htmlFor="receiveToken">Receiver Token / Code</FieldLabel>
                   <Dialog open={scannerOpen} onOpenChange={setScannerOpen}>
-                    <DialogTrigger asChild>
+                    <DialogTrigger>
                       <Button type="button" variant="ghost" size="sm" className="h-auto p-0 text-xs text-primary flex items-center gap-1">
                         <HugeiconsIcon icon={QrCodeIcon} className="h-3.5 w-3.5" />
                         Scan QR
