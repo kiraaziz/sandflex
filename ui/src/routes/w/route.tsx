@@ -25,6 +25,7 @@ import { useEffect, useState } from "react"
 import { useAuthFetch } from "#/hooks/useAuthFetch"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useTransactionFetch } from "#/hooks/useTransactionFetch"
+import NumberFlow from '@number-flow/react';
 
 export const Route = createFileRoute("/w")({
   component: RouteComponent
@@ -45,7 +46,6 @@ function RouteComponent() {
 
   const [wallet, setWallet] = useState<any | null>(null)
 
-  // Fetch profile on mount
   const [isFetching, fetchProfile] = useTransactionFetch<void>(
     "/wallet/profile",
     "GET",
@@ -53,10 +53,9 @@ function RouteComponent() {
     { showSonner: false, refresh: false }
   )
 
-  const [loadUser, getUser] = useAuthFetch("/me", "GET", (res) => {
+  const [loadUser, getUser] = useAuthFetch("/me", "GET", async (res) => {
     if (!res || !res.message) {
       navigate({ to: "/auth/login" })
-      fetchProfile()
     } else {
       setCurrentUser(res.message)
     }
@@ -70,6 +69,13 @@ function RouteComponent() {
     }
   }, [])
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchProfile();
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [loadUser]);
 
   if (loadUser) return <div>Loading(dumy for now)....</div>
 
@@ -131,7 +137,7 @@ function RouteComponent() {
 
               <div className="shrink-0 bg-sidebar-primary border px-2 py-1 rounded-full flex items-center justify-center gap-2 font-medium">
                 <img src="/images/crypto.png" className="w-5" />
-                {wallet?.tokens || "0.00"}
+                <NumberFlow value={wallet?.tokens || 0} />
               </div>
             </SidebarGroupContent>
           </SidebarFooter>

@@ -40,11 +40,39 @@ interface Transaction {
   createdAt: string
 }
 
+function PendingActions({ id, onDone }: { id: string; onDone: () => void }) {
+  const options = { showSonner: true, refresh: true }
+
+  const [isAccepting, accept] = useTransactionFetch<void>(
+    `/transaction/${id}/accept`, "POST", onDone, options
+  )
+  const [isCancelling, cancel] = useTransactionFetch<void>(
+    `/transaction/${id}/cancel`, "POST", onDone, options
+  )
+
+  const disabled = isAccepting || isCancelling
+
+  return (
+    <>
+      <Button variant="outline" size="sm" disabled={disabled} onClick={() => accept()}>
+        Accept
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="text-destructive hover:text-destructive"
+        disabled={disabled}
+        onClick={() => cancel()}
+      >
+        Cancel
+      </Button>
+    </>
+  )
+}
+
 function TransactionsPage() {
   const navigate = useNavigate()
   const [transactions, setTransactions] = useState<Transaction[]>([])
-  const [actionId, setActionId] = useState<string | null>(null)
-  const [actionType, setActionType] = useState<"accept" | "cancel" | null>(null)
 
   const [isFetching, fetchTransactions] = useTransactionFetch<void>(
     "/transaction",
@@ -53,28 +81,11 @@ function TransactionsPage() {
     { showSonner: false, refresh: false }
   )
 
-  const [isActionPending, runAction] = useTransactionFetch<void>(
-    actionId && actionType ? `/transaction/${actionId}/${actionType}` : "/transaction",
-    "POST",
-    () => {
-      setActionId(null)
-      setActionType(null)
-      fetchTransactions()
-    },
-    { showSonner: true, refresh: true }
-  )
-
   useEffect(() => {
     fetchTransactions()
+    const interval = setInterval(fetchTransactions, 2000)
+    return () => clearInterval(interval)
   }, [])
-
-  const handleAction = (id: string, type: "accept" | "cancel") => {
-    setActionId(id)
-    setActionType(type)
-    setTimeout(() => {
-      runAction()
-    }, 10)
-  }
 
   return (
     <div className="space-y-6">
@@ -139,8 +150,8 @@ function TransactionsPage() {
                       <TableCell className="font-semibold">{tx.amount}</TableCell>
                       <TableCell>
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${tx.status === "DONE" ? "bg-emerald-500/10 text-emerald-500" :
-                            tx.status === "PENDING" ? "bg-amber-500/10 text-amber-500" :
-                              "bg-destructive/10 text-destructive"
+                          tx.status === "PENDING" ? "bg-amber-500/10 text-amber-500" :
+                            "bg-destructive/10 text-destructive"
                           }`}>
                           {tx.status === "DONE" && <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-3 w-3" />}
                           {tx.status === "PENDING" && <HugeiconsIcon icon={Clock01Icon} className="h-3 w-3" />}
@@ -150,25 +161,7 @@ function TransactionsPage() {
                       </TableCell>
                       <TableCell className="text-right space-x-2">
                         {tx.status === "PENDING" && (
-                          <>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              disabled={isActionPending}
-                              onClick={() => handleAction(tx.id, "accept")}
-                            >
-                              Accept
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-destructive hover:text-destructive"
-                              disabled={isActionPending}
-                              onClick={() => handleAction(tx.id, "cancel")}
-                            >
-                              Cancel
-                            </Button>
-                          </>
+                          <PendingActions id={tx.id} onDone={fetchTransactions} />
                         )}
                       </TableCell>
                     </TableRow>

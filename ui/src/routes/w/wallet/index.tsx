@@ -14,6 +14,7 @@ import {
 } from "@hugeicons/core-free-icons"
 import QRCode from "react-qr-code"
 import { toast } from "sonner"
+import NumberFlow from '@number-flow/react'
 
 export const Route = createFileRoute("/w/wallet/")({
   component: WalletProfilePage,
@@ -54,8 +55,12 @@ function WalletProfilePage() {
   )
 
   useEffect(() => {
-    fetchProfile()
-  }, [])
+    const interval = setInterval(() => {
+      fetchProfile();
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const copyReceiveToken = () => {
     if (wallet?.receiveToken) {
@@ -132,7 +137,9 @@ function WalletProfilePage() {
               <HugeiconsIcon icon={Coins01Icon} className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">{wallet?.tokens ?? "0.00"}</div>
+              <div className="text-3xl font-bold">
+                <NumberFlow value={wallet?.tokens || 0} />
+              </div>
               <p className="text-xs text-muted-foreground mt-1">Ready for transfers or withdrawals</p>
             </CardContent>
           </Card>
@@ -143,7 +150,9 @@ function WalletProfilePage() {
               <HugeiconsIcon icon={LockKeyIcon} className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">{wallet?.frozenTokens ?? "0.00"}</div>
+              <div className="text-3xl font-bold">
+                <NumberFlow value={wallet?.frozenTokens || 0} />
+              </div>
               <p className="text-xs text-muted-foreground mt-1">Locked in pending operations</p>
             </CardContent>
           </Card>
