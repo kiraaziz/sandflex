@@ -2,7 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useFetch } from "#/hooks/useFetch"
+import { useAuthFetch } from "#/hooks/useAuthFetch"
 import { Button, buttonVariants } from "#/components/ui/button"
 import { Input } from "#/components/ui/input"
 import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field"
@@ -40,8 +40,8 @@ function Register() {
         defaultValues: { name: "", email: "", password: "", confirmPassword: "" }
     })
 
-    const [isPending, signUp] = useFetch<Omit<RegisterValues, "confirmPassword">>(
-        "/auth/register",
+    const [isPending, signUp] = useAuthFetch<Omit<RegisterValues, "confirmPassword">>(
+        "/register",
         "POST",
         (res) => {
             localStorage.setItem("AUTH_TOKEN", res.token)

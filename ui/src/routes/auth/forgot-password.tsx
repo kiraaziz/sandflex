@@ -2,11 +2,11 @@ import { Link, createFileRoute } from "@tanstack/react-router"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useFetch } from "#/hooks/useFetch"
 import { Button, buttonVariants } from "#/components/ui/button"
 import { Input } from "#/components/ui/input"
 import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field"
 import { cn } from "#/lib/utils"
+import { useAuthFetch } from "#/hooks/useAuthFetch"
 
 const schema = z.object({
   email: z.email("Enter a valid email")
@@ -28,7 +28,7 @@ function ForgotPassword() {
     defaultValues: { email: "" }
   })
 
-  const [isPending, forgot] = useFetch<ForgotValues>("/auth/forgot-password", "POST")
+  const [isPending, forgot] = useAuthFetch<ForgotValues>("/forgot-password", "POST")
 
   return (
     <div className="flex min-h-svh items-center justify-center p-4">

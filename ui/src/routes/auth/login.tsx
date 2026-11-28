@@ -2,7 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useFetch } from "#/hooks/useFetch"
+import { useAuthFetch } from "#/hooks/useAuthFetch"
 import { Button, buttonVariants } from "#/components/ui/button"
 import { Input } from "#/components/ui/input"
 import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field"
@@ -33,9 +33,9 @@ function Login() {
     defaultValues: { email: "", password: "" }
   })
 
-  const [isPending, login] = useFetch<LoginValues>("/auth/login", "POST", (res) => {
+  const [isPending, login] = useAuthFetch<LoginValues>("/login", "POST", (res) => {
     localStorage.setItem("AUTH_TOKEN", res.token)
-    navigate({ to: "/auth/me" })
+    navigate({ to: "/w" })
   })
 
   return (

@@ -12,12 +12,18 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
+import { Route as WRouteRouteImport } from './routes/w/route'
 import { Route as AuthActivateRouteImport } from './routes/auth/activate'
 import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
-import { Route as AuthMeRouteImport } from './routes/auth/me'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
+import { Route as WIndexRouteImport } from './routes/w/index'
+import { Route as WNotificationsIndexRouteImport } from './routes/w/notifications/index'
+import { Route as WTransactionsIndexRouteImport } from './routes/w/transactions/index'
+import { Route as WWalletIndexRouteImport } from './routes/w/wallet/index'
+import { Route as WWithdrawalsIndexRouteImport } from './routes/w/withdrawals/index'
+import { Route as WTransactionsSendIndexRouteImport } from './routes/w/transactions/send/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,6 +38,11 @@ const ApplicationsRoute = ApplicationsRouteImport.update({
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WRouteRoute = WRouteRouteImport.update({
+  id: '/w',
+  path: '/w',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthActivateRoute = AuthActivateRouteImport.update({
@@ -49,11 +60,6 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRouteRoute,
 } as any)
-const AuthMeRoute = AuthMeRouteImport.update({
-  id: '/me',
-  path: '/me',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: '/register',
   path: '/register',
@@ -64,17 +70,53 @@ const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const WIndexRoute = WIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WRouteRoute,
+} as any)
+const WNotificationsIndexRoute = WNotificationsIndexRouteImport.update({
+  id: '/notifications/',
+  path: '/notifications/',
+  getParentRoute: () => WRouteRoute,
+} as any)
+const WTransactionsIndexRoute = WTransactionsIndexRouteImport.update({
+  id: '/transactions/',
+  path: '/transactions/',
+  getParentRoute: () => WRouteRoute,
+} as any)
+const WWalletIndexRoute = WWalletIndexRouteImport.update({
+  id: '/wallet/',
+  path: '/wallet/',
+  getParentRoute: () => WRouteRoute,
+} as any)
+const WWithdrawalsIndexRoute = WWithdrawalsIndexRouteImport.update({
+  id: '/withdrawals/',
+  path: '/withdrawals/',
+  getParentRoute: () => WRouteRoute,
+} as any)
+const WTransactionsSendIndexRoute = WTransactionsSendIndexRouteImport.update({
+  id: '/transactions/send/',
+  path: '/transactions/send/',
+  getParentRoute: () => WRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
+  '/w': typeof WRouteRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth/activate': typeof AuthActivateRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/login': typeof AuthLoginRoute
-  '/auth/me': typeof AuthMeRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/w/': typeof WIndexRoute
+  '/w/notifications/': typeof WNotificationsIndexRoute
+  '/w/transactions/': typeof WTransactionsIndexRoute
+  '/w/wallet/': typeof WWalletIndexRoute
+  '/w/withdrawals/': typeof WWithdrawalsIndexRoute
+  '/w/transactions/send/': typeof WTransactionsSendIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -83,34 +125,51 @@ export interface FileRoutesByTo {
   '/auth/activate': typeof AuthActivateRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/login': typeof AuthLoginRoute
-  '/auth/me': typeof AuthMeRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/w': typeof WIndexRoute
+  '/w/notifications': typeof WNotificationsIndexRoute
+  '/w/transactions': typeof WTransactionsIndexRoute
+  '/w/wallet': typeof WWalletIndexRoute
+  '/w/withdrawals': typeof WWithdrawalsIndexRoute
+  '/w/transactions/send': typeof WTransactionsSendIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
+  '/w': typeof WRouteRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth/activate': typeof AuthActivateRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/login': typeof AuthLoginRoute
-  '/auth/me': typeof AuthMeRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/w/': typeof WIndexRoute
+  '/w/notifications/': typeof WNotificationsIndexRoute
+  '/w/transactions/': typeof WTransactionsIndexRoute
+  '/w/wallet/': typeof WWalletIndexRoute
+  '/w/withdrawals/': typeof WWithdrawalsIndexRoute
+  '/w/transactions/send/': typeof WTransactionsSendIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/w'
     | '/applications'
     | '/auth/activate'
     | '/auth/forgot-password'
     | '/auth/login'
-    | '/auth/me'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/w/'
+    | '/w/notifications/'
+    | '/w/transactions/'
+    | '/w/wallet/'
+    | '/w/withdrawals/'
+    | '/w/transactions/send/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -119,25 +178,37 @@ export interface FileRouteTypes {
     | '/auth/activate'
     | '/auth/forgot-password'
     | '/auth/login'
-    | '/auth/me'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/w'
+    | '/w/notifications'
+    | '/w/transactions'
+    | '/w/wallet'
+    | '/w/withdrawals'
+    | '/w/transactions/send'
   id:
     | '__root__'
     | '/'
     | '/auth'
+    | '/w'
     | '/applications'
     | '/auth/activate'
     | '/auth/forgot-password'
     | '/auth/login'
-    | '/auth/me'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/w/'
+    | '/w/notifications/'
+    | '/w/transactions/'
+    | '/w/wallet/'
+    | '/w/withdrawals/'
+    | '/w/transactions/send/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  WRouteRoute: typeof WRouteRouteWithChildren
   ApplicationsRoute: typeof ApplicationsRoute
 }
 
@@ -164,6 +235,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/w': {
+      id: '/w'
+      path: '/w'
+      fullPath: '/w'
+      preLoaderRoute: typeof WRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/activate': {
       id: '/auth/activate'
       path: '/activate'
@@ -185,13 +263,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/auth/me': {
-      id: '/auth/me'
-      path: '/me'
-      fullPath: '/auth/me'
-      preLoaderRoute: typeof AuthMeRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
     '/auth/register': {
       id: '/auth/register'
       path: '/register'
@@ -206,6 +277,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthResetPasswordRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/w/': {
+      id: '/w/'
+      path: '/'
+      fullPath: '/w/'
+      preLoaderRoute: typeof WIndexRouteImport
+      parentRoute: typeof WRouteRoute
+    }
+    '/w/notifications/': {
+      id: '/w/notifications/'
+      path: '/notifications'
+      fullPath: '/w/notifications/'
+      preLoaderRoute: typeof WNotificationsIndexRouteImport
+      parentRoute: typeof WRouteRoute
+    }
+    '/w/transactions/': {
+      id: '/w/transactions/'
+      path: '/transactions'
+      fullPath: '/w/transactions/'
+      preLoaderRoute: typeof WTransactionsIndexRouteImport
+      parentRoute: typeof WRouteRoute
+    }
+    '/w/wallet/': {
+      id: '/w/wallet/'
+      path: '/wallet'
+      fullPath: '/w/wallet/'
+      preLoaderRoute: typeof WWalletIndexRouteImport
+      parentRoute: typeof WRouteRoute
+    }
+    '/w/withdrawals/': {
+      id: '/w/withdrawals/'
+      path: '/withdrawals'
+      fullPath: '/w/withdrawals/'
+      preLoaderRoute: typeof WWithdrawalsIndexRouteImport
+      parentRoute: typeof WRouteRoute
+    }
+    '/w/transactions/send/': {
+      id: '/w/transactions/send/'
+      path: '/transactions/send'
+      fullPath: '/w/transactions/send/'
+      preLoaderRoute: typeof WTransactionsSendIndexRouteImport
+      parentRoute: typeof WRouteRoute
+    }
   }
 }
 
@@ -213,7 +326,6 @@ interface AuthRouteRouteChildren {
   AuthActivateRoute: typeof AuthActivateRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
-  AuthMeRoute: typeof AuthMeRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
 }
@@ -222,7 +334,6 @@ const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthActivateRoute: AuthActivateRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
-  AuthMeRoute: AuthMeRoute,
   AuthRegisterRoute: AuthRegisterRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
 }
@@ -231,9 +342,31 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
   AuthRouteRouteChildren,
 )
 
+interface WRouteRouteChildren {
+  WIndexRoute: typeof WIndexRoute
+  WNotificationsIndexRoute: typeof WNotificationsIndexRoute
+  WTransactionsIndexRoute: typeof WTransactionsIndexRoute
+  WWalletIndexRoute: typeof WWalletIndexRoute
+  WWithdrawalsIndexRoute: typeof WWithdrawalsIndexRoute
+  WTransactionsSendIndexRoute: typeof WTransactionsSendIndexRoute
+}
+
+const WRouteRouteChildren: WRouteRouteChildren = {
+  WIndexRoute: WIndexRoute,
+  WNotificationsIndexRoute: WNotificationsIndexRoute,
+  WTransactionsIndexRoute: WTransactionsIndexRoute,
+  WWalletIndexRoute: WWalletIndexRoute,
+  WWithdrawalsIndexRoute: WWithdrawalsIndexRoute,
+  WTransactionsSendIndexRoute: WTransactionsSendIndexRoute,
+}
+
+const WRouteRouteWithChildren =
+  WRouteRoute._addFileChildren(WRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
+  WRouteRoute: WRouteRouteWithChildren,
   ApplicationsRoute: ApplicationsRoute,
 }
 export const routeTree = rootRouteImport

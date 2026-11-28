@@ -8,7 +8,7 @@ export type UseFetchReturn<DataType = any> = [
     (data: DataType, showInfo?: boolean) => Promise<void>
 ]
 
-export function useFetch<DataType = unknown>(
+export function useAuthFetch<DataType = unknown>(
     path: string,
     method: "GET" | "POST" | "DELETE" | "PUT" | "PATCH",
     action?: (data: any) => void,
@@ -29,7 +29,7 @@ export function useFetch<DataType = unknown>(
     const Run = async (data: DataType): Promise<void> => {
         startTransition(async () => {
             try {
-                const req = await fetch(`http://localhost:8082/api${path}`, {
+                const req = await fetch(`http://localhost:3000/api/auth${path}`, {
                     method,
                     body: JSON.stringify(data),
                     headers: {

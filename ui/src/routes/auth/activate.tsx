@@ -2,13 +2,13 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useFetch } from "#/hooks/useFetch"
 import { Button, buttonVariants } from "#/components/ui/button"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "#/components/ui/input-otp"
 import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field"
 import { cn } from "#/lib/utils"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { LoaderIcon } from "@hugeicons/core-free-icons"
+import { useAuthFetch } from "#/hooks/useAuthFetch"
 
 const schema = z.object({
   code: z.string().length(6, "Enter the 6-digit code")
@@ -32,12 +32,12 @@ function Activate() {
     defaultValues: { code: "" }
   })
 
-  const [isActivating, activate] = useFetch<ActivateValues>("/auth/activate", "POST", (res) => {
+  const [isActivating, activate] = useAuthFetch<ActivateValues>("/activate", "POST", (res) => {
     localStorage.setItem("AUTH_TOKEN", res.token)
-    navigate({ to: "/auth/me" })
+    navigate({ to: "/w" })
   })
 
-  const [isResending, resend] = useFetch<Record<string, never>>("/auth/resend-activation", "POST")
+  const [isResending, resend] = useAuthFetch<Record<string, never>>("/resend-activation", "POST")
 
   return (
     <div className="flex min-h-svh items-center justify-center p-4">

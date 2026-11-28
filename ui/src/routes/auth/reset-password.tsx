@@ -2,7 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useFetch } from "#/hooks/useFetch"
+import { useAuthFetch } from "#/hooks/useAuthFetch"
 import { Button, buttonVariants } from "#/components/ui/button"
 import { Input } from "#/components/ui/input"
 import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field"
@@ -42,7 +42,7 @@ function ResetPassword() {
         defaultValues: { password: "", confirmPassword: "" }
     })
 
-    const [isPending, reset] = useFetch<{ token: string; password: string }>(
+    const [isPending, reset] = useAuthFetch<{ token: string; password: string }>(
         "/auth/reset-password",
         "POST",
         () => navigate({ to: "/auth/login" })
